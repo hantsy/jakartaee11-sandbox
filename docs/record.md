@@ -71,8 +71,8 @@ public class Person {
 }
 ```
 
-> [!NOTE]
-> Due to the dependency of the `@Entity` class on runtime proxies and the immutable nature of records, records cannot be used as entities.
+!!! note
+    Due to the dependency of the `@Entity` class on runtime proxies and the immutable nature of records, records cannot be used as entities.
 
 ## Jakarta Validation
 
@@ -105,8 +105,8 @@ var violations = validator.validate(people);
 violations.stream().forEach(System.out::println);
 ```
 
-> [!NOTE]
-> In the Jakarta EE environment, validation checks are automatically triggered within various components, including EJBs, CDI beans, REST resources, and Jakarta Persistence entities.
+!!! note
+    In the Jakarta EE environment, validation checks are automatically triggered within various components, including EJBs, CDI beans, REST resources, and Jakarta Persistence entities.
 
 ## Jakarta Expression Language
 
@@ -131,13 +131,13 @@ In Jakarta EE 11, you can access the fields like other normal Java classes.
 elProcessor.eval("people.address.street");
 ```
 
-> [!NOTE]
-> Jakarta Faces relies on Jakarta Expression Language, allowing you to use records as properties in the backing bean for immutable data on Facelets pages.
+!!! note
+    Jakarta Faces relies on Jakarta Expression Language, allowing you to use records as properties in the backing bean for immutable data on Facelets pages.
 
 ## Jakarta JSON Binding
 
-> [!WARNING]
-> Jakarta JSON Binding (JSON-B) itself has not been updated to explicitly support Java records, see: [jakartaee/jsonb-api#278](https://github.com/jakartaee/jsonb-api/issues/278). However, implementations like [Eclipse Yasson](https://projects.eclipse.org/projects/ee4j.yasson) and [Apache Johnzon](https://johnzon.apache.org/) have already added support for Java records.
+!!! warning
+    Jakarta JSON Binding (JSON-B) itself has not been updated to explicitly support Java records, see: [jakartaee/jsonb-api#278](https://github.com/jakartaee/jsonb-api/issues/278). However, implementations like [Eclipse Yasson](https://projects.eclipse.org/projects/ee4j.yasson) and [Apache Johnzon](https://johnzon.apache.org/) have already added support for Java records.
 
 Like other normal Java classes, you can use JSONB to convert between JSON string and Java records.
 
@@ -162,8 +162,8 @@ People deserializedPeople = jsonb.fromJson(json, People.class);
 System.out.println(deserializedPeople);
 ```
 
-> [!NOTE]
-> Jakarta REST implementations such as [Eclipse Jersey](https://eclipse-ee4j.github.io/jersey/) and [RedHat Resteasy](https://resteasy.dev/) using JSONB for HTTP message encoding/decoding support Java records due to JSONB capabilities.
+!!! note
+    Jakarta REST implementations such as [Eclipse Jersey](https://eclipse-ee4j.github.io/jersey/) and [RedHat Resteasy](https://resteasy.dev/) using JSONB for HTTP message encoding/decoding support Java records due to JSONB capabilities.
 
 ## Summary
 

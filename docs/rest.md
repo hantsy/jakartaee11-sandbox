@@ -413,8 +413,8 @@ Let's focus on the `testGetArticleByIdAndMergePatch` test method, which demonstr
 * Apply the patch to the remote resource.
 * Finally, retrieve the resource again to verify that the patch was applied successfully.
 
-> [!WARNING]
-> The Jakarta REST Client API does not provide a `patch()` method, similar to the existing `get()` or `post()`. See the related discussion: [jakartaee/rest#1276](https://github.com/jakartaee/rest/issues/1276).
+!!! warning
+    The Jakarta REST Client API does not provide a `patch()` method, similar to the existing `get()` or `post()`. See the related discussion: [jakartaee/rest#1276](https://github.com/jakartaee/rest/issues/1276).
 
 Get the [complete example project](https://github.com/hantsy/jakartaee11-sandbox/tree/master/rest) from my GitHub repository. 
 

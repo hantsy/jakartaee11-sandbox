@@ -441,10 +441,10 @@ emf.getSchemaManager().create(true);  // if true, applies changes to the databas
 
 The `truncate` method could help reset the database when writing test code.
 
-> [!Note]
-> The `SchemaManager` does not support exporting the schema to DDL script files.
->
-> And unfortunately, in 3.2, the `Persistence.generate` does not involve a variant and accepts a `PersistenceConfiguration` parameter (i.e., `Persistence.generate(PersistenceConfiguration)` does not exist).
+!!! note
+    The `SchemaManager` does not support exporting the schema to DDL script files.
+
+    And unfortunately, in 3.2, the `Persistence.generate` does not involve a variant and accepts a `PersistenceConfiguration` parameter (i.e., `Persistence.generate(PersistenceConfiguration)` does not exist).
 
 ### Functional Transactions
 
@@ -625,8 +625,8 @@ LOG.debug("book getSingleResultOrNull result: {}", nullableResult);
 
 Now you never have to worry about catching a `NoResultException`.
 
-> [!Note]
-> When representing the presence or absence of a single result, I would prefer to use `Optional<T>` to align with modern Java best practices. See the issue: [jakartaee/persistence#479](https://github.com/jakartaee/persistence/issues/479).
+!!! note
+    When representing the presence or absence of a single result, I would prefer to use `Optional<T>` to align with modern Java best practices. See the issue: [jakartaee/persistence#479](https://github.com/jakartaee/persistence/issues/479).
 
 ### New Method `getReference(T)` in `EntityManager`
 
@@ -785,8 +785,8 @@ mvn clean verify -Parq-managed-glassfish
 
 It utilizes the GlassFish Managed Adapter for Arquillian and runs tests on the real GlassFish servers.
 
-> [!NOTE]
-> For more information about Arquillian, visit https://www.arquillian.org.
+!!! note
+    For more information about Arquillian, visit https://www.arquillian.org.
 
 ## Summary
 

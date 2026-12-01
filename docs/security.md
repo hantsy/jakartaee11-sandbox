@@ -29,8 +29,8 @@ public class SecurityConfig {
 
 In this example, two roles - `web` and `rest` are defined, along with three users: `admin`, `webuser`, and `restuser`. All credentials are stored in memory.
 
-> [!NOTE]
-> The in-memory `IdentityStore` is intended for testing only, as it keeps user credentials in memory. For production, it’s recommended to use a database-backed `IdentityStore` to securely persist user credentials.
+!!! note
+    The in-memory `IdentityStore` is intended for testing only, as it keeps user credentials in memory. For production, it’s recommended to use a database-backed `IdentityStore` to securely persist user credentials.
 
 ## CDI Qualifiers for Built-in Authentication Mechanisms
 

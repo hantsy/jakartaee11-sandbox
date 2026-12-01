@@ -6,8 +6,8 @@ Jakarta EE 11 sets Java 17 as the baseline but it also requires all implementati
 
 In Jakarta Concurrency 3.1, a new attribute `virtual` is added to existing annotations such as `@ManagedExecutorDefinition`, `@ManagedScheduledExecutorDefinition`, and `@ManagedThreadFactoryDefinition`. This attribute specifies whether to create the managed resources using virtual threads. By default, the virtual thread support is not enabled, the `virtual` attribute is `false` implicitly. To enable it, explicitly set the value of the `virtual` attribute to `true`.
 
-> [!NOTE]
-> To leverage Virtual Threads in Jakarta EE, ensure your applications are running on a Jakarta EE 11 implementation with a Java 21+ runtime.
+!!! note
+    To leverage Virtual Threads in Jakarta EE, ensure your applications are running on a Jakarta EE 11 implementation with a Java 21+ runtime.
 
 For example, declare virtual thread-based resources:
 
