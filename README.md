@@ -41,6 +41,16 @@ The GlassFish/EclipseLink side of the same problem is fixed: GlassFish 8.0.5 map
 
 [glassfish#26341: Java record as @Embeddable fails on GlassFish 8.0.5](https://github.com/eclipse-ee4j/glassfish/issues/26341)
 
+This is the only error left in the `persistence-glassfish` build on GitHub CI, where `CustomerTest.testCustomerAndOrderCrud` is the single failing test:
+
+```
+[ERROR] Tests run: 6, Failures: 0, Errors: 1, Skipped: 0
+[ERROR]   CustomerTest.testCustomerAndOrderCrud » IdentifiedTest java.lang.UnsupportedOperationException
+        at com.example.it.CustomerTest.testCustomerAndOrderCrud(CustomerTest.java:114)
+```
+
+The test fails on `savedCustomer.getOrderHistory().orders().add(order)`, because `OrderHistory.EMPTY` holds the immutable `Collections.emptyList()` and EclipseLink keeps that initialized value when the embedded column is null. On WildFly the embedded attribute is re-created, its list is mutable, and the same line succeeds.
+
 The `persistence` module uses Java records as `@Embeddable` types, see `persistence/src/main/java/com/example/customer/OrderItem.java`:
 
 ```java
@@ -72,20 +82,6 @@ Descriptor: RelationalDescriptor(com.example.customer.OrderItem --> [DatabaseTab
 A record component is `final`, so its value can not be written back when the managed instance is updated. The same example passes on WildFly 42.0.0.Final (Hibernate 7.4.13.Final), so the failure is specific to EclipseLink.
 
 Fix in progress: [eclipselink#2930](https://github.com/eclipse-ee4j/eclipselink/pull/2930) - reuse already-persisted child of a record `@Embeddable` `@OneToMany`.
-
-### Deployment on GlassFish - cold start exceeds the client request timeout
-
-[glassfish#26342: Cold deployment of a webapp into a freshly started GlassFish 8.0.5 domain exceeds the 30s client request timeout of the Arquillian GlassFish managed container](https://github.com/eclipse-ee4j/glassfish/issues/26342)
-
-The first deployment into a cold GlassFish 8.0.5 domain can take longer than the 30 second request timeout used by the Arquillian GlassFish managed container:
-
-```
-Caused by: java.net.http.HttpTimeoutException: request timed out
-        at org.jboss.arquillian.container.glassfish.client.GlassFishRestClient.send(GlassFishRestClient.java:334)
-        at org.jboss.arquillian.container.glassfish.client.GlassFishRestClient.deployApplication(GlassFishRestClient.java:257)
-```
-
-The deployment itself succeeds on the server side, only the client gives up first, so the failure is intermittent. WildFly needs about 72 seconds for the same first deployment, but its Arquillian container does not apply such a limit.
 
 ### Data on GlassFish - closed EntityManager
 
