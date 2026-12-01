@@ -4,7 +4,7 @@ A playground of adopting Jakarta EE 11 new features
 
 ## Existing Issues
 
-A few integration tests fail because of known upstream issues. Neither is caused by this repository, and both are tracked upstream.
+Several integration tests fail because of known upstream issues. None of them is caused by this repository, and each one is tracked upstream.
 
 ### Persistence on WildFly - HHH-20410
 
@@ -34,6 +34,58 @@ org.hibernate.MappingException: @EnumeratedValue for EnumType.ORDINAL must be pl
 The upstream issue is closed, but the fix ships with **Hibernate 8.0.0.CR1**, which belongs to the Jakarta EE 12 generation. This project stays on the Jakarta EE 11 line (Hibernate 7.x), so the `persistence-wildfly` build keeps failing until WildFly moves to a Hibernate 8 based release.
 
 Related reports: [glassfish#25779](https://github.com/eclipse-ee4j/glassfish/issues/25779) and [jakartaee/persistence#760](https://github.com/jakartaee/persistence/issues/760).
+
+The GlassFish/EclipseLink side of the same problem is fixed: GlassFish 8.0.5 maps the enum to `EnumType.STRING` as Jakarta Persistence 3.2 requires, so the `persistence-glassfish` build passes and only the `persistence-wildfly` build is affected.
+
+### Persistence on GlassFish - Java record as @Embeddable
+
+[glassfish#26341: Java record as @Embeddable fails on GlassFish 8.0.5](https://github.com/eclipse-ee4j/glassfish/issues/26341)
+
+The `persistence` module uses Java records as `@Embeddable` types, see `persistence/src/main/java/com/example/customer/OrderItem.java`:
+
+```java
+@Embeddable
+public record OrderItem(
+        @ManyToOne
+        Product product,
+        int quantity
+) {
+}
+```
+
+On GlassFish 8.0.5 (EclipseLink 5.0.2) the EclipseLink weaver rejects every record of the application:
+
+```
+Weaver encountered an exception while trying to weave class com/example/customer/OrderItem. The exception was: Cannot invoke "String.hashCode()" because "value" is null
+Class com.example.customer.Order could not be weaved for change tracking as it is not supported by its mappings.
+```
+
+The merge of the aggregate collection then fails as well:
+
+```
+Exception [EclipseLink-71] ... DescriptorException
+Exception Description: A NullPointerException was thrown while setting the value of the instance variable [quantity] to the value [1].
+Mapping: DirectToFieldMapping[quantity-->Order_ORDERITEMS.QUANTITY]
+Descriptor: RelationalDescriptor(com.example.customer.OrderItem --> [DatabaseTable(Order_ORDERITEMS)])
+```
+
+A record component is `final`, so its value can not be written back when the managed instance is updated. The same example passes on WildFly 42.0.0.Final (Hibernate 7.4.13.Final), so the failure is specific to EclipseLink.
+
+Fix in progress: [eclipselink#2930](https://github.com/eclipse-ee4j/eclipselink/pull/2930) - reuse already-persisted child of a record `@Embeddable` `@OneToMany`.
+
+### Deployment on GlassFish - cold start exceeds the client request timeout
+
+[glassfish#26342: Cold deployment of a webapp into a freshly started GlassFish 8.0.5 domain exceeds the 30s client request timeout of the Arquillian GlassFish managed container](https://github.com/eclipse-ee4j/glassfish/issues/26342)
+
+The first deployment into a cold GlassFish 8.0.5 domain can take longer than the 30 second request timeout used by the Arquillian GlassFish managed container:
+
+```
+Caused by: java.net.http.HttpTimeoutException: request timed out
+        at org.jboss.arquillian.container.glassfish.client.GlassFishRestClient.send(GlassFishRestClient.java:334)
+        at org.jboss.arquillian.container.glassfish.client.GlassFishRestClient.deployApplication(GlassFishRestClient.java:257)
+```
+
+The deployment itself succeeds on the server side, only the client gives up first, so the failure is intermittent. WildFly needs about 72 seconds for the same first deployment, but its Arquillian container does not apply such a limit.
 
 ### Data on GlassFish - closed EntityManager
 
