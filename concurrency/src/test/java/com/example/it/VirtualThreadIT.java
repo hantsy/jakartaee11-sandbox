@@ -44,9 +44,9 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @ExtendWith(ArquillianExtension.class)
-public class VirtualThreadTest {
+public class VirtualThreadIT {
 
-    private final static Logger LOGGER = Logger.getLogger(VirtualThreadTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(VirtualThreadIT.class.getName());
 
     @Deployment
     public static WebArchive createDeployment() {
@@ -113,10 +113,10 @@ public class VirtualThreadTest {
             LOGGER.log(Level.INFO, "current thread name of vtExecutorService: {0}", new Object[]{Thread.currentThread().getName()});
         });
 
-//        [2025-03-20T17:51:55.651097+08:00] [GF 8.0.0-M10] [INFO] [] [com.example.it.VirtualThreadTest] [tid: _ThreadID=147 _ThreadName=concurrent/__defaultManagedExecutorService-ManagedThreadFactory-Thread-1] [levelValue: 800] [[
+//        [2025-03-20T17:51:55.651097+08:00] [GF 8.0.0-M10] [INFO] [] [com.example.it.VirtualThreadIT] [tid: _ThreadID=147 _ThreadName=concurrent/__defaultManagedExecutorService-ManagedThreadFactory-Thread-1] [levelValue: 800] [[
 //        current thread name: concurrent/__defaultManagedExecutorService-ManagedThreadFactory-Thread-1]]
 //
-//[2025-03-20T17:51:55.657913+08:00] [GF 8.0.0-M10] [INFO] [] [com.example.it.VirtualThreadTest] [tid: _ThreadID=148 _ThreadName=java:comp/vtExecutor-ManagedThreadFactory-Thread-1] [levelValue: 800] [[
+//[2025-03-20T17:51:55.657913+08:00] [GF 8.0.0-M10] [INFO] [] [com.example.it.VirtualThreadIT] [tid: _ThreadID=148 _ThreadName=java:comp/vtExecutor-ManagedThreadFactory-Thread-1] [levelValue: 800] [[
 //        current thread name on Virtual Thread: java:comp/vtExecutor-ManagedThreadFactory-Thread-1]]
     }
 

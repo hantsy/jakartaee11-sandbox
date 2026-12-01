@@ -229,9 +229,9 @@ Let's create an Arquillian test to verify the functionality:
 ```java
 @ExtendWith(ArquillianExtension.class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class ArticleResourceTest {
+public class ArticleResourceIT {
 
-    private static final Logger LOGGER = Logger.getLogger(ArticleResourceTest.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(ArticleResourceIT.class.getName());
 
     @Deployment(testable = false)
     public static WebArchive createDeployment() {

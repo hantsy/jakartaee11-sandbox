@@ -18,45 +18,58 @@ under the License.
  */
 package com.example.it;
 
-import com.example.invoker.Greeter;
-import com.example.invoker.GreeterInvokerExtension;
-import jakarta.enterprise.inject.spi.Extension;
-import jakarta.enterprise.invoke.Invoker;
+import com.example.intercept.Greeter;
 import jakarta.inject.Inject;
 import org.jboss.arquillian.container.test.api.Deployment;
 import org.jboss.arquillian.junit5.ArquillianExtension;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.asset.EmptyAsset;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
+import org.jboss.shrinkwrap.resolver.api.maven.Maven;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.File;
+import java.util.Random;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.stream.IntStream;
 
 @ExtendWith(ArquillianExtension.class)
-public class InvokerTest {
+public class InterceptIT {
 
-    private final static Logger LOGGER = Logger.getLogger(InvokerTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(InterceptIT.class.getName());
 
-    @Deployment
+    @Deployment()
     public static WebArchive createDeployment() {
+        File[] extraJars = Maven
+                .resolver()
+                .loadPomFromFile("pom.xml")
+                .importCompileAndRuntimeDependencies()
+                .resolve("org.assertj:assertj-core")
+                .withTransitivity()
+                .asFile();
         WebArchive war = ShrinkWrap.create(WebArchive.class)
+                .addAsLibraries(extraJars)
                 .addPackage(Greeter.class.getPackage())
-                .addAsServiceProvider(Extension.class, GreeterInvokerExtension.class)
-                .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
+                .addAsWebInfResource("test-intercept-beans.xml", "beans.xml");
         LOGGER.log(Level.INFO, war.toString(true));
         return war;
     }
 
     @Inject
-    Invoker<Greeter, String> invoker;
+    Greeter greeter;
 
     @Test
-    public void testInvokerWithInstanceLookup() throws Exception {
-        // the instance is looked up from the CDI container, so null is passed here
-        assertEquals("Hello CDI 4.1 Invoker", invoker.invoke(null, new Object[]{"CDI 4.1 Invoker"}));
+    public void testApplicationInfo() throws Exception {
+        IntStream.rangeClosed(1, 5)
+                .forEachOrdered(value -> {
+                    LOGGER.info("This is the " + value + " calls:");
+                    try {
+                        greeter.sayHello("Jakarta EE 11 at the #" + value + " times");
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                });
     }
 }

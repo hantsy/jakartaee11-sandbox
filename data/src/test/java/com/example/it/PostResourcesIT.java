@@ -18,11 +18,12 @@ under the License.
  */
 package com.example.it;
 
-import com.example.RestActivator;
-import com.example.schedule.StandUpMeeting;
+import com.example.domain.Post;
+import com.example.blog.Blogger;
+import com.example.repository.PostRepository;
+import com.example.web.PostResources;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
-import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.jboss.arquillian.container.test.api.Deployment;
@@ -33,39 +34,41 @@ import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.asset.EmptyAsset;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.jboss.shrinkwrap.resolver.api.maven.Maven;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.File;
 import java.net.URI;
 import java.net.URL;
-import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(ArquillianExtension.class)
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class ScheduleTest {
+public class PostResourcesIT {
 
-    private final static Logger LOGGER = Logger.getLogger(ScheduleTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(PostResourcesIT.class.getName());
 
     @Deployment(testable = false)
     public static WebArchive createDeployment() {
         File[] extraJars = Maven
                 .resolver()
                 .loadPomFromFile("pom.xml")
+                .importCompileAndRuntimeDependencies()
                 .resolve("org.assertj:assertj-core")
                 .withTransitivity()
                 .asFile();
-        var war = ShrinkWrap.create(WebArchive.class, "test.war")
+        WebArchive war = ShrinkWrap.create(WebArchive.class, "PostResourcesIT.war")
                 .addAsLibraries(extraJars)
-                .addPackage(StandUpMeeting.class.getPackage())
-                .addPackage(RestActivator.class.getPackage())
+                .addPackage(Post.class.getPackage())
+                .addPackage(Blogger.class.getPackage())
+                .addPackage(PostResources.class.getPackage())
+                .addAsResource("test-persistence.xml", "META-INF/persistence.xml")
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
-        LOGGER.log(Level.INFO, "war deployment: {0}", new Object[]{war.toString(true)});
+        LOGGER.log(Level.INFO, war.toString(true));
         return war;
     }
 
@@ -76,40 +79,25 @@ public class ScheduleTest {
 
     @BeforeEach
     public void before() {
-        LOGGER.log(Level.INFO, "before running tests.");
         LOGGER.log(Level.INFO, "baseURL: {0}", new Object[]{baseUrl.toExternalForm()});
         client = ClientBuilder.newClient();
+        //client.register(JsonbContextResolver.class);
     }
 
     @AfterEach
     public void after() {
-        LOGGER.log(Level.INFO, "after running tests.");
+        client.close();
     }
 
     @Test
     @RunAsClient
-    @Order(1)
-    public void testStartSchedule() throws Exception {
-        var target = client.target(URI.create(baseUrl.toExternalForm() + "api/schedule"));
-        try (Response r = target.request().accept(MediaType.APPLICATION_JSON_TYPE).method("POST")) {
-            LOGGER.log(Level.INFO, "sending invites status: {0}", r.getStatus());
-            assertEquals(200, r.getStatus());
-        }
+    public void testPostsEndpoints() throws Exception {
+        var target = client.target(URI.create(baseUrl.toExternalForm() + "api/posts"));
+        Response r = target.request().accept(MediaType.APPLICATION_JSON_TYPE).get();
+        LOGGER.log(Level.INFO, "Get /posts response status: {0}", r.getStatus());
+        assertEquals(200, r.getStatus());
+        String jsonString = r.readEntity(String.class);
+        LOGGER.log(Level.INFO, "Get /posts result string: {0}", jsonString);
     }
 
-    @Test
-    @RunAsClient
-    @Order(2)
-    public void testInvitedNames() throws Exception {
-        Thread.sleep(6_000);
-        var target = client.target(URI.create(baseUrl.toExternalForm() + "api/schedule"));
-        try (Response r = target.request().accept(MediaType.APPLICATION_JSON_TYPE).get()) {
-            LOGGER.log(Level.INFO, "get invited names status: {0}", r.getStatus());
-            assertEquals(200, r.getStatus());
-            var names = r.readEntity(new GenericType<List<String>>() {
-            });
-            LOGGER.log(Level.INFO, "invited names: {0}", names);
-            assertThat(names).isNotEmpty();
-        }
-    }
 }

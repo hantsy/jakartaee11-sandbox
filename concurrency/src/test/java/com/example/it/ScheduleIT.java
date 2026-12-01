@@ -19,9 +19,10 @@ under the License.
 package com.example.it;
 
 import com.example.RestActivator;
-import com.example.vt.VirtualThreadAsyncConfig;
+import com.example.schedule.StandUpMeeting;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.jboss.arquillian.container.test.api.Deployment;
@@ -32,23 +33,24 @@ import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.asset.EmptyAsset;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.jboss.shrinkwrap.resolver.api.maven.Maven;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.File;
 import java.net.URI;
 import java.net.URL;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(ArquillianExtension.class)
-public class VirtualThreadControllerTest {
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+public class ScheduleIT {
 
-    private final static Logger LOGGER = Logger.getLogger(VirtualThreadControllerTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(ScheduleIT.class.getName());
 
     @Deployment(testable = false)
     public static WebArchive createDeployment() {
@@ -60,7 +62,7 @@ public class VirtualThreadControllerTest {
                 .asFile();
         var war = ShrinkWrap.create(WebArchive.class, "test.war")
                 .addAsLibraries(extraJars)
-                .addPackage(VirtualThreadAsyncConfig.class.getPackage())
+                .addPackage(StandUpMeeting.class.getPackage())
                 .addPackage(RestActivator.class.getPackage())
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
         LOGGER.log(Level.INFO, "war deployment: {0}", new Object[]{war.toString(true)});
@@ -86,11 +88,28 @@ public class VirtualThreadControllerTest {
 
     @Test
     @RunAsClient
-    public void testVtGet() throws Exception {
-        var target = client.target(URI.create(baseUrl.toExternalForm() + "api/vt"));
+    @Order(1)
+    public void testStartSchedule() throws Exception {
+        var target = client.target(URI.create(baseUrl.toExternalForm() + "api/schedule"));
+        try (Response r = target.request().accept(MediaType.APPLICATION_JSON_TYPE).method("POST")) {
+            LOGGER.log(Level.INFO, "sending invites status: {0}", r.getStatus());
+            assertEquals(200, r.getStatus());
+        }
+    }
+
+    @Test
+    @RunAsClient
+    @Order(2)
+    public void testInvitedNames() throws Exception {
+        Thread.sleep(6_000);
+        var target = client.target(URI.create(baseUrl.toExternalForm() + "api/schedule"));
         try (Response r = target.request().accept(MediaType.APPLICATION_JSON_TYPE).get()) {
-            LOGGER.log(Level.INFO, "Vt get status: {0}", r.getStatus());
-            assertEquals(202, r.getStatus());
+            LOGGER.log(Level.INFO, "get invited names status: {0}", r.getStatus());
+            assertEquals(200, r.getStatus());
+            var names = r.readEntity(new GenericType<List<String>>() {
+            });
+            LOGGER.log(Level.INFO, "invited names: {0}", names);
+            assertThat(names).isNotEmpty();
         }
     }
 }

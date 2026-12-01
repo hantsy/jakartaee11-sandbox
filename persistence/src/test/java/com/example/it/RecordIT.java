@@ -18,11 +18,7 @@ under the License.
  */
 package com.example.it;
 
-import com.example.domain.Comment;
-import com.example.domain.Post;
-import com.example.blog.Blogger;
-import com.example.repository.PostRepository;
-import com.example.service.BlogService;
+import com.example.record.*;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -33,50 +29,35 @@ import org.jboss.arquillian.junit5.ArquillianExtension;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.asset.EmptyAsset;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
 @ExtendWith(ArquillianExtension.class)
-public class BlogServiceTest {
+public class RecordIT {
 
-    private final static Logger LOGGER = Logger.getLogger(BlogServiceTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(RecordIT.class.getName());
 
     @Deployment
     public static WebArchive createDeployment() {
-        WebArchive war = ShrinkWrap.create(WebArchive.class, "BlogServiceTest.war")
-                .addPackage(Post.class.getPackage())
-                .addPackage(PostRepository.class.getPackage())
-                .addPackage(BlogService.class.getPackage())
+        return ShrinkWrap.create(WebArchive.class)
+                .addPackage(RecordValueEntity.class.getPackage())
                 .addAsResource("test-persistence.xml", "META-INF/persistence.xml")
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
-        LOGGER.log(Level.INFO, war.toString(true));
-        return war;
     }
 
     @PersistenceContext
     private EntityManager em;
 
     @Inject
-    private BlogService blogService;
+    private UserTransaction ux;
 
-    @Inject
-    UserTransaction ux;
 
     private void startTx() throws Exception {
         ux.begin();
         em.joinTransaction();
-    }
-
-    @AfterEach
-    public void after() throws Exception {
-        endTx();
     }
 
     private void endTx() throws Exception {
@@ -86,30 +67,35 @@ public class BlogServiceTest {
                 ux.commit();
             }
         } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Transaction error: {0}", e.getMessage());
+            LOGGER.log(Level.WARNING, "Failed to commit transaction", e);
             ux.rollback();
         }
     }
 
-    @Test
-    public void testEmployeeCurd() throws Exception {
-        // insert a post
-        var post = new Post();
-        post.setTitle("My Post");
-        post.setContent("My Post Content");
+    private void doInTx(Runnable runnable) throws Exception {
         startTx();
-        var saved = blogService.addPost(post);
+        runnable.run();
         endTx();
-        UUID postId = saved.getId();
-        LOGGER.log(Level.INFO, "inserted post: {0}", new Object[]{postId});
-        assertNotNull(postId);
-
-        var comment = Comment.builder().content("test content").build();
-        startTx();
-        var savedComment = blogService.addCommentForPost(postId, comment);
-        endTx();
-        UUID commentId = savedComment.getId();
-        LOGGER.log(Level.INFO, "inserted comment: {0}", new Object[]{commentId});
-        assertNotNull(commentId);
     }
+
+    @Test
+    public void testRecordIdClass() throws Exception {
+        doInTx(() -> {
+            // persist embeddable record ClassId
+            RecordIdClassEntity entity = new RecordIdClassEntity(new RecordIdClass("test1", "test2"));
+            em.persist(entity);
+            LOGGER.log(Level.INFO, "persisted MyClassIdEntity: {0}", new Object[]{entity});
+
+            // persist embeddable record id
+            RecordIdEntity entity2 = new RecordIdEntity(new RecordId("test1"));
+            em.persist(entity2);
+            LOGGER.log(Level.INFO, "persisted MyEmbeddedIdEntity: {0}", new Object[]{entity2});
+
+            // persist embeddable record field
+            RecordValueEntity entity3 = new RecordValueEntity(new RecordValue("test1", 40));
+            em.persist(entity3);
+            LOGGER.log(Level.INFO, "persisted MyEmbeddedEntity: {0}", new Object[]{entity3});
+        });
+    }
+
 }

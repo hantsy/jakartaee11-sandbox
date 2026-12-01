@@ -39,9 +39,9 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @ExtendWith(ArquillianExtension.class)
-public class BlogTest {
+public class BlogIT {
 
-    private final static Logger LOGGER = Logger.getLogger(BlogTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(BlogIT.class.getName());
 
     @Deployment
     public static WebArchive createDeployment() {

@@ -172,7 +172,7 @@ curl -X GET http://localhost:8080/security-examples/api/hello -u "restuser:passw
 
 You should see a `200` status code and the response from the `/hello` endpoint.
 
-The example project also includes [a simple test written in JUnit 5 and Arquillian](https://github.com/hantsy/jakartaee11-sandbox/blob/master/security/src/test/java/com/example/it/SecurityTest.java).
+The example project also includes [a simple test written in JUnit 5 and Arquillian](https://github.com/hantsy/jakartaee11-sandbox/blob/master/security/src/test/java/com/example/it/SecurityIT.java).
 
 Open a terminal and run the following command to execute the test:
 

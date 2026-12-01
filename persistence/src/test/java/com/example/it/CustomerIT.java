@@ -23,13 +23,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 @ExtendWith(ArquillianExtension.class)
-public class CustomerTest {
+public class CustomerIT {
 
-    private final static Logger LOGGER = Logger.getLogger(CustomerTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(CustomerIT.class.getName());
 
     @Deployment
     public static WebArchive createDeployment() {
-        WebArchive war = ShrinkWrap.create(WebArchive.class, "CustomerTest.war")
+        WebArchive war = ShrinkWrap.create(WebArchive.class, "CustomerIT.war")
                 .addPackage(Customer.class.getPackage())
                 .addAsResource("test-persistence.xml", "META-INF/persistence.xml")
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");

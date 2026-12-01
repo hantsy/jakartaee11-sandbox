@@ -44,9 +44,9 @@ import java.util.logging.Logger;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(ArquillianExtension.class)
-public class CdiTest {
+public class CdiIT {
 
-    private final static Logger LOGGER = Logger.getLogger(CdiTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(CdiIT.class.getName());
 
     @Deployment
     public static WebArchive createDeployment() {

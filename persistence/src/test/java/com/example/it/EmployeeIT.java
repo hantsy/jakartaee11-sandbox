@@ -42,9 +42,9 @@ import java.util.logging.Logger;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @ExtendWith(ArquillianExtension.class)
-public class EmployeeTest {
+public class EmployeeIT {
 
-    private final static Logger LOGGER = Logger.getLogger(EmployeeTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(EmployeeIT.class.getName());
 
     @Deployment
     public static WebArchive createDeployment() {

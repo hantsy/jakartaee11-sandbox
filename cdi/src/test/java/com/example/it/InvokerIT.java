@@ -18,53 +18,45 @@ under the License.
  */
 package com.example.it;
 
-import com.example.el.ElCaller;
-import com.example.el.ElGreeter;
-import com.example.intercept.Greeter;
+import com.example.invoker.Greeter;
+import com.example.invoker.GreeterInvokerExtension;
+import jakarta.enterprise.inject.spi.Extension;
+import jakarta.enterprise.invoke.Invoker;
 import jakarta.inject.Inject;
 import org.jboss.arquillian.container.test.api.Deployment;
 import org.jboss.arquillian.junit5.ArquillianExtension;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.asset.EmptyAsset;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
-import org.jboss.shrinkwrap.resolver.api.maven.Maven;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.io.File;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.stream.IntStream;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(ArquillianExtension.class)
-public class ElAwareBeanManagerTest {
+public class InvokerIT {
 
-    private final static Logger LOGGER = Logger.getLogger(ElAwareBeanManagerTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(InvokerIT.class.getName());
 
-    @Deployment()
+    @Deployment
     public static WebArchive createDeployment() {
-        File[] extraJars = Maven
-                .resolver()
-                .loadPomFromFile("pom.xml")
-                .importCompileAndRuntimeDependencies()
-                .resolve("org.assertj:assertj-core")
-                .withTransitivity()
-                .asFile();
         WebArchive war = ShrinkWrap.create(WebArchive.class)
-                .addAsLibraries(extraJars)
-                .addPackage(ElGreeter.class.getPackage())
+                .addPackage(Greeter.class.getPackage())
+                .addAsServiceProvider(Extension.class, GreeterInvokerExtension.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
         LOGGER.log(Level.INFO, war.toString(true));
         return war;
     }
 
     @Inject
-    ElCaller caller;
+    Invoker<Greeter, String> invoker;
 
     @Test
-    public void testElResolved() throws Exception {
-       assertThat(caller.sayHello()).contains("ELAwareBeanManager");
+    public void testInvokerWithInstanceLookup() throws Exception {
+        // the instance is looked up from the CDI container, so null is passed here
+        assertEquals("Hello CDI 4.1 Invoker", invoker.invoke(null, new Object[]{"CDI 4.1 Invoker"}));
     }
 }

@@ -148,7 +148,7 @@ public class ScheduleResources {
 
 After deployment, you can trigger notifications with `POST /schedule` and view invited names with `GET /schedule`.
 
-See the test `ScheduleTest` for a runnable example: [ScheduleTest](https://github.com/hantsy/jakartaee11-sandbox/blob/master/concurrency/src/test/java/com/example/it/ScheduleTest.java).
+See the test `ScheduleIT` for a runnable example: [ScheduleIT](https://github.com/hantsy/jakartaee11-sandbox/blob/master/concurrency/src/test/java/com/example/it/ScheduleIT.java).
 
 
 Unfortunately, the current `@Schedule` design has a few rough edges:
@@ -441,7 +441,7 @@ After deployment, you can interact with the service using the REST endpoints: e.
 > [!Warning]
 > Jakarta REST does not yet provide native Flow/Reactive Streams support, so `GET /chat/flow` may not work reliably on some application servers.
 
-See the complete example in this test class: [ChatResourceTest](https://github.com/hantsy/jakartaee11-sandbox/blob/master/concurrency/src/test/java/com/example/it/ChatResourceTest.java).
+See the complete example in this test class: [ChatResourceIT](https://github.com/hantsy/jakartaee11-sandbox/blob/master/concurrency/src/test/java/com/example/it/ChatResourceIT.java).
 
 
 

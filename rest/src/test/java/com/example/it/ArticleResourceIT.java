@@ -53,9 +53,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(ArquillianExtension.class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class ArticleResourceTest {
+public class ArticleResourceIT {
 
-    private final static Logger LOGGER = Logger.getLogger(ArticleResourceTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(ArticleResourceIT.class.getName());
 
     @Deployment(testable = false)
     public static WebArchive createDeployment() {

@@ -18,9 +18,7 @@ under the License.
  */
 package com.example.it;
 
-import com.example.GreetingRecord;
-import com.example.GreetingResource;
-import com.example.JsonbContextResolver;
+import com.example.ApplicationProperties;
 import com.example.RestActivator;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -36,6 +34,7 @@ import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.jboss.shrinkwrap.resolver.api.maven.Maven;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -47,11 +46,13 @@ import java.util.logging.Logger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+@Disabled("see: https://github.com/eclipse-ee4j/glassfish/issues/25298")
 @ExtendWith(ArquillianExtension.class)
-public class GreetingResourceTest {
+public class ApplicationConfigIT {
 
-    private final static Logger LOGGER = Logger.getLogger(GreetingResourceTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(ApplicationConfigIT.class.getName());
 
     @Deployment(testable = false)
     public static WebArchive createDeployment() {
@@ -62,16 +63,17 @@ public class GreetingResourceTest {
                 .resolve("org.assertj:assertj-core")
                 .withTransitivity()
                 .asFile();
-        var war = ShrinkWrap.create(WebArchive.class, "test.war")
+        WebArchive war = ShrinkWrap.create(WebArchive.class)
                 .addAsLibraries(extraJars)
-                .addClasses(GreetingResource.class, GreetingRecord.class, JsonbContextResolver.class, RestActivator.class)
+                .addPackage(RestActivator.class.getPackage())
+                .addAsResource("test-config.properties", "META-INF/microprofile-config.properties")
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
-        LOGGER.log(Level.INFO, "war deployment: {0}", new Object[]{war.toString(true)});
+        LOGGER.log(Level.INFO, war.toString(true));
         return war;
     }
 
     @ArquillianResource
-    private URL baseUrl;
+    URL baseUrl;
 
     Client client;
 
@@ -80,25 +82,26 @@ public class GreetingResourceTest {
         LOGGER.log(Level.INFO, "baseURL: {0}", new Object[]{baseUrl.toExternalForm()});
         client = ClientBuilder.newClient();
         //client.register(JsonbContextResolver.class);
+        LOGGER.log(Level.INFO, "before running tests.");
     }
 
     @AfterEach
-    public void after() {
-        client.close();
+    public void after() throws Exception {
+        LOGGER.log(Level.INFO, "after running tests.");
     }
 
     @Test
     @RunAsClient
-    public void testGetPerson() throws Exception {
-        var target = client.target(URI.create(baseUrl.toExternalForm() + "api/greeting/Hantsy"));
-        Response r = target.request().accept(MediaType.APPLICATION_JSON_TYPE).get();
-        LOGGER.log(Level.INFO, "Get greeting response status: {0}", r.getStatus());
-        assertEquals(200, r.getStatus());
-        String jsonString = r.readEntity(String.class);
-        LOGGER.log(Level.INFO, "Get greeting result string: {0}", jsonString);
-        assertThat(jsonString).doesNotContain("email");
-        assertThat(jsonString).contains("name");
-        assertThat(jsonString).contains("sent_at");
+    public void testApplicationInfo() {
+        var target = client.target(URI.create(baseUrl.toExternalForm() + "api/app?name=Hantsy"));
+        String appInfo;
+        try (Response r = target.request().accept(MediaType.APPLICATION_JSON_TYPE).get()) {
+            LOGGER.log(Level.INFO, "Get application info status: {0}", r.getStatus());
+            assertEquals(200, r.getStatus());
+            appInfo = r.readEntity(String.class);
+        }
+        LOGGER.log(Level.INFO, "Get application info result: {0}", appInfo);
+        assertThat(appInfo).isNotNull();
+        assertThat(appInfo).contains("Hello Hantsy");
     }
-
 }

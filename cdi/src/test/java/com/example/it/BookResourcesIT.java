@@ -18,12 +18,13 @@ under the License.
  */
 package com.example.it;
 
-import com.example.domain.Post;
-import com.example.blog.Blogger;
-import com.example.repository.PostRepository;
-import com.example.web.PostResources;
+import com.example.ApplicationProperties;
+import com.example.RestActivator;
+import com.example.book.Book;
+import com.example.book.BookResources;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.jboss.arquillian.container.test.api.Deployment;
@@ -42,30 +43,30 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.io.File;
 import java.net.URI;
 import java.net.URL;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(ArquillianExtension.class)
-public class PostResourcesTest {
+public class BookResourcesIT {
 
-    private final static Logger LOGGER = Logger.getLogger(PostResourcesTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(BookResourcesIT.class.getName());
 
     @Deployment(testable = false)
     public static WebArchive createDeployment() {
         File[] extraJars = Maven
                 .resolver()
                 .loadPomFromFile("pom.xml")
-                .importCompileAndRuntimeDependencies()
                 .resolve("org.assertj:assertj-core")
                 .withTransitivity()
                 .asFile();
-        WebArchive war = ShrinkWrap.create(WebArchive.class, "PostResourcesTest.war")
+        WebArchive war = ShrinkWrap.create(WebArchive.class)
                 .addAsLibraries(extraJars)
-                .addPackage(Post.class.getPackage())
-                .addPackage(Blogger.class.getPackage())
-                .addPackage(PostResources.class.getPackage())
+                .addPackage(BookResources.class.getPackage())
+                .addClasses(RestActivator.class)
                 .addAsResource("test-persistence.xml", "META-INF/persistence.xml")
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
         LOGGER.log(Level.INFO, war.toString(true));
@@ -73,7 +74,7 @@ public class PostResourcesTest {
     }
 
     @ArquillianResource
-    private URL baseUrl;
+    URL baseUrl;
 
     Client client;
 
@@ -81,23 +82,27 @@ public class PostResourcesTest {
     public void before() {
         LOGGER.log(Level.INFO, "baseURL: {0}", new Object[]{baseUrl.toExternalForm()});
         client = ClientBuilder.newClient();
-        //client.register(JsonbContextResolver.class);
     }
 
     @AfterEach
-    public void after() {
-        client.close();
+    public void after() throws Exception {
+        LOGGER.log(Level.INFO, "base url: {0}", baseUrl);
     }
 
     @Test
     @RunAsClient
-    public void testPostsEndpoints() throws Exception {
-        var target = client.target(URI.create(baseUrl.toExternalForm() + "api/posts"));
-        Response r = target.request().accept(MediaType.APPLICATION_JSON_TYPE).get();
-        LOGGER.log(Level.INFO, "Get /posts response status: {0}", r.getStatus());
-        assertEquals(200, r.getStatus());
-        String jsonString = r.readEntity(String.class);
-        LOGGER.log(Level.INFO, "Get /posts result string: {0}", jsonString);
+    public void testBookResources() {
+        var target = client.target(URI.create(baseUrl.toExternalForm() + "api/books"));
+        List<Book> books;
+        try (Response r = target.request().accept(MediaType.APPLICATION_JSON_TYPE).get()) {
+            LOGGER.log(Level.INFO, "Get books resources status: {0}", r.getStatus());
+            assertEquals(200, r.getStatus());
+            //@formatter:off
+            books = r.readEntity(new GenericType<>() {});
+            //@formatter:on
+        }
+        LOGGER.log(Level.INFO, "Get books resources info result: {0}", books);
+        assertThat(books).isNotNull();
+        assertThat(books.size()).isEqualTo(2);
     }
-
 }

@@ -41,12 +41,12 @@ The GlassFish/EclipseLink side of the same problem is fixed: GlassFish 8.0.5 map
 
 [glassfish#26341: Java record as @Embeddable fails on GlassFish 8.0.5](https://github.com/eclipse-ee4j/glassfish/issues/26341)
 
-This is the only error left in the `persistence-glassfish` build on GitHub CI, where `CustomerTest.testCustomerAndOrderCrud` is the single failing test:
+This is the only error left in the `persistence-glassfish` build on GitHub CI, where `CustomerIT.testCustomerAndOrderCrud` is the single failing test:
 
 ```
 [ERROR] Tests run: 6, Failures: 0, Errors: 1, Skipped: 0
-[ERROR]   CustomerTest.testCustomerAndOrderCrud » IdentifiedTest java.lang.UnsupportedOperationException
-        at com.example.it.CustomerTest.testCustomerAndOrderCrud(CustomerTest.java:114)
+[ERROR]   CustomerIT.testCustomerAndOrderCrud » IdentifiedTest java.lang.UnsupportedOperationException
+        at com.example.it.CustomerIT.testCustomerAndOrderCrud(CustomerIT.java:114)
 ```
 
 The test fails on `savedCustomer.getOrderHistory().orders().add(order)`, because `OrderHistory.EMPTY` holds the immutable `Collections.emptyList()` and EclipseLink keeps that initialized value when the embedded column is null. On WildFly the embedded attribute is re-created, its list is mutable, and the same line succeeds.
@@ -89,7 +89,7 @@ Fix in progress: [eclipselink#2930](https://github.com/eclipse-ee4j/eclipselink/
 
 [glassfish#25941: Jakarta Data @Query method with a PageRequest param Failed](https://github.com/eclipse-ee4j/glassfish/issues/25941)
 
-The `data` module calls a Jakarta Data repository method that takes a `PageRequest`, then consumes the returned `Page` outside of the repository call, see `data/src/test/java/com/example/it/BloggerTest.java`:
+The `data` module calls a Jakarta Data repository method that takes a `PageRequest`, then consumes the returned `Page` outside of the repository call, see `data/src/test/java/com/example/it/BloggerIT.java`:
 
 ```java
 var allPosts = blogger.allPosts("%My%", PageRequest.ofPage(1, 10, true));

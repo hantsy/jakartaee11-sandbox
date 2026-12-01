@@ -18,12 +18,11 @@ under the License.
  */
 package com.example.it;
 
-import com.example.blog.Blogger;
+import com.example.EjbDataInitializer;
+import com.example.domain.Comment;
 import com.example.domain.Post;
-import jakarta.data.Limit;
-import jakarta.data.Order;
-import jakarta.data.Sort;
-import jakarta.data.page.PageRequest;
+import com.example.repository.CommentRepository;
+import com.example.repository.PostRepository;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -42,20 +41,19 @@ import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import static com.example.domain.Status.DRAFT;
-import static com.example.domain.Status.PUBLISHED;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(ArquillianExtension.class)
-public class BloggerTest {
+public class RepositoryWithEjbDataInitializerIT {
 
-    private final static Logger LOGGER = Logger.getLogger(BloggerTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(RepositoryWithEjbDataInitializerIT.class.getName());
 
     @Deployment
     public static WebArchive createDeployment() {
-        WebArchive war = ShrinkWrap.create(WebArchive.class, "BloggerTest.war")
+        WebArchive war = ShrinkWrap.create(WebArchive.class, "RepositoryWithEjbDataInitializerIT.war")
                 .addPackage(Post.class.getPackage())
-                .addPackage(Blogger.class.getPackage())
+                .addPackage(PostRepository.class.getPackage())
+                .addClass(EjbDataInitializer.class)
                 .addAsResource("test-persistence.xml", "META-INF/persistence.xml")
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
         LOGGER.log(Level.INFO, war.toString(true));
@@ -66,7 +64,10 @@ public class BloggerTest {
     private EntityManager em;
 
     @Inject
-    private Blogger blogger;
+    private PostRepository postRepository;
+
+    @Inject
+    CommentRepository commentRepository;
 
     @Inject
     UserTransaction ux;
@@ -94,51 +95,56 @@ public class BloggerTest {
     }
 
     @Test
-    public void testBlogger() throws Exception {
+    public void testEmployeeCurd() throws Exception {
+        // insert a post
         var post = new Post();
         post.setTitle("My Post");
         post.setContent("My Post Content");
         startTx();
-        blogger.insert(post);
+        em.persist(post);
         endTx();
         UUID postId = post.getId();
-        LOGGER.log(Level.INFO, "insert post: {0}", new Object[]{postId});
+        LOGGER.log(Level.INFO, "inserted post: {0}", new Object[]{postId});
         assertNotNull(postId);
 
-        var foundPost = blogger.byId(postId);
-        assertTrue(foundPost.isPresent());
-        Post savedPost = foundPost.get();
-        assertEquals(post.getTitle(), savedPost.getTitle());
-        assertEquals(post.getContent(), savedPost.getContent());
+        // verify the existence
+        var found = postRepository.findById(postId);
+        assertTrue(found.isPresent());
+        assertEquals(post.getTitle(), found.get().getTitle());
 
-        var foundByStatus = blogger.byStatus(
-                DRAFT,
-                Order.by(Sort.desc("createdAt")),
-                Limit.of(10)
-        );
-        assertEquals(1, foundByStatus.size());
 
-        // jakarta data page number starts with 1, NOTTTTTTT 0, I am crazy...
-        var allPosts = blogger.allPosts("%My%", PageRequest.ofPage(1, 10, true));
-        assertEquals(1, allPosts.totalElements());
-        assertEquals(postId, allPosts.content().getFirst().getId());
-
-        savedPost.setTitle("New Title");
-        savedPost.setStatus(PUBLISHED);
+        // add a comment to the post
+        var comment = new Comment();
+        comment.setContent("My Comment");
+        comment.setPost(post);
         startTx();
-        blogger.update(savedPost);
+        em.persist(comment);
+        endTx();
+        UUID commentId = comment.getId();
+        LOGGER.log(Level.INFO, "add comment: {0} to post: {1}", new Object[]{commentId, postId});
+        assertNotNull(commentId);
+
+        //verify the saved comment
+        var foundComment = commentRepository.findById(commentId);
+        assertTrue(foundComment.isPresent());
+        assertEquals(comment.getContent(), foundComment.get().getContent());
+
+        // remove the comment
+        startTx();
+        commentRepository.delete(foundComment.get());
         endTx();
 
-        var foundByStatusAfterUpdated = blogger.byStatus(
-                DRAFT,
-                Order.by(Sort.desc("createdAt")),
-                Limit.of(10)
-        );
-        assertEquals(0, foundByStatusAfterUpdated.size());
+        // check the comment is removed
+        var commentByRemovedId = commentRepository.findById(commentId);
+        assertFalse(commentByRemovedId.isPresent());
 
-        var updatedPost = blogger.byId(postId);
-        assertTrue(updatedPost.isPresent());
-        assertEquals("New Title", updatedPost.get().getTitle());
+        // remove post and verify the existence
+        startTx();
+        postRepository.delete(found.get());
+        endTx();
+
+        // verify the post is removed
+        var postByRemovedId = postRepository.findById(postId);
+        assertFalse(postByRemovedId.isPresent());
     }
-
 }

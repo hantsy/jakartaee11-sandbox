@@ -18,6 +18,7 @@ under the License.
  */
 package com.example.it;
 
+import com.example.CdiInitializedDataInitializer;
 import com.example.CdiStartupDataInitializer;
 import com.example.domain.Comment;
 import com.example.domain.Post;
@@ -45,16 +46,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 // see: https://github.com/jakartaee/transactions/issues/235
 @ExtendWith(ArquillianExtension.class)
-public class RepositoryWithCdiStartupDataInitializerTest {
+public class RepositoryWithCdiInitializedDataInitializerIT {
 
-    private final static Logger LOGGER = Logger.getLogger(RepositoryWithCdiStartupDataInitializerTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(RepositoryWithCdiInitializedDataInitializerIT.class.getName());
 
     @Deployment
     public static WebArchive createDeployment() {
-        WebArchive war = ShrinkWrap.create(WebArchive.class, "RepositoryWithDataInitializerTest.war")
+        WebArchive war = ShrinkWrap.create(WebArchive.class, "RepositoryWithDataInitializerIT.war")
                 .addPackage(Post.class.getPackage())
                 .addPackage(PostRepository.class.getPackage())
-                .addClass(CdiStartupDataInitializer.class)
+                .addClass(CdiInitializedDataInitializer.class)
                 .addAsResource("test-persistence.xml", "META-INF/persistence.xml")
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
         LOGGER.log(Level.INFO, war.toString(true));

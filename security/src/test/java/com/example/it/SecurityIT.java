@@ -43,9 +43,9 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @ExtendWith(ArquillianExtension.class)
-public class SecurityTest {
+public class SecurityIT {
 
-    private final static Logger LOGGER = Logger.getLogger(SecurityTest.class.getName());
+    private final static Logger LOGGER = Logger.getLogger(SecurityIT.class.getName());
 
     @Deployment
     public static WebArchive createDeployment() {
