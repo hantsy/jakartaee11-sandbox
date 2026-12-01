@@ -81,6 +81,8 @@ Descriptor: RelationalDescriptor(com.example.customer.OrderItem --> [DatabaseTab
 
 A record component is `final`, so its value can not be written back when the managed instance is updated. The same example passes on WildFly 42.0.0.Final (Hibernate 7.4.13.Final), so the failure is specific to EclipseLink.
 
+The record `@Embeddable` holding a relationship is tracked upstream as [eclipselink#2929](https://github.com/eclipse-ee4j/eclipselink/issues/2929).
+
 Fix in progress: [eclipselink#2930](https://github.com/eclipse-ee4j/eclipselink/pull/2930) - reuse already-persisted child of a record `@Embeddable` `@OneToMany`.
 
 ### Data on GlassFish - closed EntityManager
