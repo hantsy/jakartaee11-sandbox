@@ -65,5 +65,8 @@ nav:
   - Concurrency: concurrency.md
   - Security: security.md
   - "Expression Language": el.md
+  - CDI:
+    - cdi.md
+    - "CDI and Expression Language": cdi-el.md
   - Validation: validation.md
   - Faces: faces.md
