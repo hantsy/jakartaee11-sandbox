@@ -59,27 +59,18 @@ public class BlogTest {
     @Inject
     UserTransaction ux;
 
-    private void startTx() throws Exception {
+    private void doInTx(Runnable runnable) throws Exception {
         ux.begin();
         em.joinTransaction();
-    }
-
-
-    private void endTx() throws Exception {
-        LOGGER.log(Level.INFO, "Transaction status: {0}", ux.getStatus());
         try {
-            if (ux.getStatus() == Status.STATUS_ACTIVE) {
-                ux.commit();
-            }
+            runnable.run();
+            ux.commit();
         } catch (Exception e) {
-            ux.rollback();
+            if (ux.getStatus() != Status.STATUS_NO_TRANSACTION) {
+                ux.rollback();
+            }
+            throw e;
         }
-    }
-
-    private void doInTx(Runnable runnable) throws Exception {
-        startTx();
-        runnable.run();
-        endTx();
     }
 
     @Test

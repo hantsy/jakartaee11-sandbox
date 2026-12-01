@@ -9,8 +9,8 @@
             <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
 
             <!-- for  Glassfish/Payara/EclipseLink -->
-            <property name="eclipselink.logging.level.sql" value="FINE"/>
-            <property name="eclipselink.logging.level" value="FINE"/>
+            <property name="eclipselink.logging.level.sql" value="INFO"/>
+            <property name="eclipselink.logging.level" value="INFO"/>
             <property name="eclipselink.logging.parameters" value="true"/>
 
             <!-- for WildFly/Hibernate -->
