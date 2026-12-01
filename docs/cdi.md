@@ -60,10 +60,55 @@ public class ElGreeter {
 }
 ```
 
-The full example lives in the `cdi` module (`com.example.el`), verified by `ElAwareBeanManagerTest`.
-For a deep dive — what the specs guarantee, the three valid argument forms, and why calling
-`ELResolver.invoke()` directly on the CDI resolver returns `null` — see
-[CDI and Expression Language](cdi-el.md).
+The full example lives in the `cdi` module (`com.example.el`), verified by `ElAwareBeanManagerIT`.
+
+### What the specs guarantee
+
+The Jakarta EE 11 Platform specification (§13.11.1 and §13.11.2.2) only requires the CDI resolver to
+resolve beans **by EL name** — `getValue` with a null base. Nothing requires it to implement
+`invoke()`, and `jakarta.el.ELResolver.invoke()` has a default implementation that returns `null`.
+Weld's `WeldELResolver` does not override it, so calling the resolver directly:
+
+```java
+// BROKEN: silently returns null — the CDI resolver only resolves names
+beanManager.getELResolver().invoke(context, elGreeter, "hello",
+        new Class[]{String.class}, new String[]{"ELAwareBeanManager"});
+```
+
+never reaches a method invocation. The invocation works only through the full EL composite:
+`ELManager.getELContext()` builds a `CompositeELResolver` that ends in a `BeanELResolver`. The CDI
+resolver resolves the name `elGreeter` (null base), then the composite dispatches the trailing
+`.hello(...)` call down the chain until `BeanELResolver.invoke()` reflectively invokes the method on
+the resolved instance. CDI resolves the *name*; `BeanELResolver` performs the *invocation*.
+
+### `@Dependent` lifecycle
+
+`wrapExpressionFactory` is required for correct `@Dependent` semantics (Platform spec §13.4.1.3):
+a dependent bean resolved during an EL evaluation must be created at most once, reused for every
+appearance of its name, and destroyed when the evaluation completes. Weld enforces this through the
+expressions created by the wrapped factory. Without the wrapper, a `@Dependent` instance is released
+inside the name lookup — before the method is ever invoked.
+
+### Passing arguments
+
+There are three consistent forms; the mistake is mixing them:
+
+* **No parentheses + `invoke()` parameters**: `#{elGreeter.hello}` created with
+  `new Class[]{String.class}`, then `invoke(context, new Object[]{"ELAwareBeanManager"})`.
+* **A literal argument** (used above): `#{elGreeter.hello('ELAwareBeanManager')}`, then
+  `invoke(context, new Object[]{})`.
+* **A defined identifier**: `elManager.defineBean("name", "ELAwareBeanManager")` (or a variable
+  binding), then `#{elGreeter.hello(name)}` — the `invoke()` parameters are ignored in this form.
+
+An argument written inside `#{...(...)}` is itself an EL expression that must resolve — undeclared
+identifiers do **not** become positional parameters. Writing `#{elGreeter.hello(name)}` with an
+undefined `name` while relying on `invoke()` parameters throws
+`PropertyNotFoundException: ELResolver cannot handle a null base Object with identifier 'name'`.
+
+Sources: [Jakarta EE 11 Platform spec](https://jakarta.ee/specifications/platform/11/jakarta-platform-spec-11.0.html)
+§13.11 and §13.4.1.3, [EL 6.0 spec](https://jakarta.ee/specifications/expression-language/6.0/jakarta-expression-language-spec-6.0.html)
+§1.5.4 and §1.6, the [CDI 4.1 `ELAwareBeanManager` javadoc](https://github.com/jakartaee/cdi/blob/4.1.0/el/src/main/java/jakarta/enterprise/inject/spi/el/ELAwareBeanManager.java),
+and Weld's [`WeldELResolver` / `WeldMethodExpression`](https://github.com/weld/core/blob/6.0.4.Final/modules/web/src/main/java/org/jboss/weld/module/web/el/) sources.
 
 ## Invoker
 
@@ -134,5 +179,5 @@ public String call() throws Exception {
 }
 ```
 
-The full example lives in the `cdi` module (`com.example.invoker`), verified by `InvokerTest`, which
+The full example lives in the `cdi` module (`com.example.invoker`), verified by `InvokerIT`, which
 registers the extension with ShrinkWrap's `addAsServiceProvider(Extension.class, GreeterInvokerExtension.class)`.
