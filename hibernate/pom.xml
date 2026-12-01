@@ -29,7 +29,7 @@
         <dependency>
             <groupId>jakarta.persistence</groupId>
             <artifactId>jakarta.persistence-api</artifactId>
-            <version>3.2.0</version>
+            <version>${jakarta-persistence.version}</version>
         </dependency>
 		
         <!-- H2 Database -->
@@ -73,6 +73,16 @@
                     <artifactId>junit</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+
+        <!-- Hibernate's Jakarta JSON format integration needs a JSON-B
+             provider on the classpath. Yasson 3.0.x implements Jakarta
+             JSON-B 3.0, which is the Jakarta EE 11 version. -->
+        <dependency>
+            <groupId>org.eclipse.yasson</groupId>
+            <artifactId>yasson</artifactId>
+            <version>${yasson.version}</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
     <build>

@@ -33,7 +33,7 @@ under the License.
     <name>Jakarta EE 11 Sandbox: Data Examples</name>
     <description>Jakarta EE 11 Sandbox: Jakarta Data 1.0 Examples</description>
     <properties>
-        <commons-validator.version>1.10.1</commons-validator.version>
+        <commons-validator.version>1.11.0</commons-validator.version>
     </properties>
 
     <dependencies>

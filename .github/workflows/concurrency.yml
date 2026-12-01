@@ -20,9 +20,9 @@ jobs:
   concurrency:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - name: Set up JDK
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v6
       with:
         java-version: '21'
         distribution: 'zulu'
@@ -36,7 +36,7 @@ jobs:
       run: |
         cd concurrency
         mvn -B -q clean verify -Parq-glassfish-managed
-    - uses: actions/upload-artifact@v6
+    - uses: actions/upload-artifact@v7
       if: failure()
       with:
         name: server-log

@@ -16,38 +16,48 @@
         <maven.compiler.release>21</maven.compiler.release>
 
         <!-- Official Maven Plugins -->
-        <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
-        <maven-dependency-plugin.version>3.9.0</maven-dependency-plugin.version>
+        <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
 
-        <maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>
-        <maven-failsafe-plugin.version>3.5.4</maven-failsafe-plugin.version>
-        <maven-surefire-report-plugin.version>3.5.4</maven-surefire-report-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
+        <maven-surefire-report-plugin.version>3.6.1</maven-surefire-report-plugin.version>
 
         <!-- Cargo maven plugin -->
         <!-- Since 1.10.1, it includes Glassfish 7 support -->
-        <cargo-maven3-plugin.version>1.10.26</cargo-maven3-plugin.version>
+        <cargo-maven3-plugin.version>1.10.30</cargo-maven3-plugin.version>
 
         <!-- Jakarta EE API -->
         <jakartaee-api.version>11.0.0</jakartaee-api.version>
-        <slf4j.version>2.0.17</slf4j.version>
-        <logback.version>1.5.27</logback.version>
-        <lombok.version>1.18.46</lombok.version>
+        <!-- Jakarta Persistence 3.2 is the Jakarta EE 11 version of JPA.
+             Jakarta Persistence 4.x belongs to Jakarta EE 12. -->
+        <jakarta-persistence.version>3.2.0</jakarta-persistence.version>
+        <slf4j.version>2.0.20</slf4j.version>
+        <logback.version>1.6.8</logback.version>
+        <lombok.version>1.18.48</lombok.version>
 
         <!-- Hibernate 7.0.0 or higher implements JPA 3.2 -->
-        <hibernate.version>7.4.13.Final</hibernate.version>
+        <hibernate.version>7.4.17.Final</hibernate.version>
         <h2.version>2.5.252</h2.version>
-        <hibernate-validator.version>9.1.0.Final</hibernate-validator.version>
+        <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
         <expressly.version>6.0.0</expressly.version>
+        <!-- Eclipse Yasson implements Jakarta JSON-B 3.0, the Jakarta EE 11
+             version of Jakarta JSON-B. -->
+        <yasson.version>3.0.5</yasson.version>
 
         <!-- Arquillian BOM -->
-        <arquillian-bom.version>1.10.1.Final</arquillian-bom.version>
+        <arquillian-bom.version>1.10.2.Final</arquillian-bom.version>
         <!-- Since Aruqillian core 1.9.0.Final, need to add Aruqillian Jakarta BOM which aligns to Jakarta EE -->
         <arquillian-jakarta-bom.version>10.0.0.Final</arquillian-jakarta-bom.version>
-        <shrinkwrap-resolver-bom.version>3.3.4</shrinkwrap-resolver-bom.version>
-        <junit-jupiter.version>6.0.3</junit-jupiter.version>
+        <shrinkwrap-resolver-bom.version>3.3.7</shrinkwrap-resolver-bom.version>
+        <!-- JUnit 6 (Jupiter + Platform). JUnit 6 requires Java 17+ and is
+             the test stack aligned with Jakarta EE 11. This property drives
+             the org.junit:junit-bom import below, which keeps Jupiter,
+             Platform and Vintage on exactly the same version. -->
+        <junit.version>6.1.3</junit.version>
         <assertj.version>3.27.7</assertj.version>
-        <awaitility.version>4.3.0</awaitility.version>
+        <awaitility.version>4.4.0</awaitility.version>
 
         <!-- Glassfish server -->
         <glassfish.version>8.0.5</glassfish.version>
@@ -56,10 +66,10 @@
         <arquillian-glassfish.version>7.1.1</arquillian-glassfish.version>
 
         <!-- WildFly -->
-        <wildfly.version>42.0.0.Beta1</wildfly.version>
-        <wildfly-maven-plugin.version>6.0.1.Final</wildfly-maven-plugin.version>
+        <wildfly.version>42.0.0.Final</wildfly.version>
+        <wildfly-maven-plugin.version>6.2.0.Final</wildfly-maven-plugin.version>
         <wildfly-arquillian.version>6.0.0.Alpha1</wildfly-arquillian.version>
-        <resteasy.version>7.0.2.Final</resteasy.version>
+        <resteasy.version>7.0.6.Final</resteasy.version>
 
         <!-- by default skip tests -->
         <skip.unit.tests>false</skip.unit.tests>
@@ -124,7 +134,7 @@
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
-                <version>${junit-jupiter.version}</version>
+                <version>${junit.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>

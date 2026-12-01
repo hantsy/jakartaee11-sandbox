@@ -1,0 +1,167 @@
+# Dependabot covers every Maven module in this repository plus the shared
+# GitHub Actions workflows.
+#
+# The root pom.xml is an aggregator: it lists the example projects in the
+# "modules" section, and Dependabot's Maven support walks that list
+# recursively. A single "/" directory therefore covers the root POM and all
+# of its modules - there is no need to list every module directory here.
+#
+# Most of the dependency versions are declared as properties in the root POM
+# and referenced from the modules, so a version bump lands as a change to the
+# root POM even when the dependency itself is declared in a module.
+#
+# The file has two update entries:
+#   1. Maven - all Java example projects, updates grouped by ecosystem:
+#      jakarta, hibernate, logging, testing, arquillian, jersey, resteasy,
+#      server, maven-plugins, microprofile, eclipse, lombok, database,
+#      libraries.
+#   2. GitHub Actions - the workflows in .github/workflows.
+#
+# The Maven plugins are grouped by their groupId, not one group per plugin:
+# every plugin declared in the projects falls into "maven-plugins", so a
+# plugin bump lands as one grouped pull request instead of one per module.
+#
+# Note: Dependabot does not propose snapshot or pre-release versions for Maven
+# dependencies, which keeps the intent of the former Renovate rule
+# "allowedVersions: !/SNAPSHOT$/" for the maven datasource.
+#
+# This project targets Jakarta EE 11, so the Jakarta EE 12 generation of
+# the specifications below is off limits. The "ignore" block at the end of
+# the maven entry encodes that boundary, so the weekly runs never propose
+# an upgrade that would move the project off Jakarta EE 11.
+version: 2
+updates:
+  # Java example projects
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    reviewers:
+      - "hantsy"
+    assignees:
+      - "hantsy"
+    labels:
+      - "dependencies"
+    groups:
+      jakarta:
+        patterns:
+          - "jakarta.*:*"
+          - "org.glassfish.expressly:*"
+      hibernate:
+        patterns:
+          - "org.hibernate*:*"
+      logging:
+        patterns:
+          - "ch.qos.logback:*"
+          - "org.slf4j:*"
+      testing:
+        patterns:
+          - "org.junit*:*"
+          - "org.assertj:*"
+          - "org.awaitility:*"
+      arquillian:
+        patterns:
+          - "org.jboss.arquillian*:*"
+          - "org.jboss.shrinkwrap.resolver:*"
+          - "org.wildfly.arquillian:*"
+          - "io.github.hantsy.arquillian:*"
+      jersey:
+        patterns:
+          - "org.glassfish.jersey*:*"
+      resteasy:
+        patterns:
+          - "org.jboss.resteasy:*"
+      server:
+        patterns:
+          - "org.glassfish.main.distributions:*"
+          - "org.wildfly:*"
+      maven-plugins:
+        patterns:
+          - "org.apache.maven.plugins:*"
+          - "org.codehaus.cargo:*"
+          - "org.wildfly.plugins:*"
+      microprofile:
+        patterns:
+          - "org.eclipse.microprofile.*:*"
+      eclipse:
+        patterns:
+          - "org.eclipse.persistence:*"
+          - "org.eclipse.yasson:*"
+      lombok:
+        patterns:
+          - "org.projectlombok:*"
+      database:
+        patterns:
+          - "com.h2database:*"
+          - "io.lettuce:*"
+      libraries:
+        patterns:
+          - "commons-validator:*"
+    # Jakarta EE 11 alignment guardrail.
+    #
+    # Dependabot keeps every library on its newest release, but the Jakarta EE
+    # 12 generation of the specifications used here must not be pulled in.
+    # Each entry was verified against the artifact's own Jakarta API
+    # dependency versions:
+    #
+    #   Hibernate ORM 8.x -> jakarta.persistence-api 4.0.0-M8
+    #   EclipseLink 6.x   -> Jakarta CDI 5.0, Servlet 6.2, Validation 4.0
+    #   Weld 7.x          -> jakarta.cdi:jakarta.cdi-api (Jakarta CDI 5.0)
+    #   Jersey 5.x        -> Jakarta REST 4.1
+    #   RESTEasy 8.x      -> Jakarta REST 4.1
+    #   GlassFish 9.x     -> Jakarta EE 12
+    #
+    # Some rules are forward-looking: Weld and the Jakarta CDI 5.0 API are not
+    # on the classpath today, and the GlassFish distribution is pulled in as a
+    # dependency-plugin artifactItem rather than a declared dependency. The
+    # rules are kept so that none of them can silently move this project to
+    # Jakarta EE 12 later.
+    ignore:
+      - dependency-name: "org.hibernate.orm:hibernate-core"
+        versions: ["8.x"]
+      - dependency-name: "org.hibernate.orm:hibernate-testing"
+        versions: ["8.x"]
+      - dependency-name: "org.hibernate.orm:hibernate-processor"
+        versions: ["8.x"]
+      - dependency-name: "org.hibernate.validator:hibernate-validator"
+        versions: ["10.x"]
+      - dependency-name: "jakarta.persistence:jakarta.persistence-api"
+        versions: ["4.x"]
+      - dependency-name: "jakarta.platform:jakarta.jakartaee-api"
+        versions: ["12.x"]
+      - dependency-name: "org.eclipse.persistence:org.eclipse.persistence.jpa"
+        versions: ["6.x"]
+      - dependency-name: "org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor"
+        versions: ["6.x"]
+      - dependency-name: "org.glassfish.jersey:jersey-bom"
+        versions: ["5.x"]
+      - dependency-name: "org.jboss.resteasy:resteasy-bom"
+        versions: ["8.x"]
+      - dependency-name: "org.glassfish.main.distributions:glassfish"
+        versions: ["9.x"]
+      - dependency-name: "org.jboss.weld:weld-core-impl"
+        versions: ["7.x"]
+      - dependency-name: "org.jboss.weld.se:weld-se-core"
+        versions: ["7.x"]
+      - dependency-name: "jakarta.cdi:jakarta.cdi-api"
+        versions: ["5.x"]
+      - dependency-name: "org.eclipse.yasson:yasson"
+        versions: ["4.x"]
+
+  # GitHub Actions workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    reviewers:
+      - "hantsy"
+    assignees:
+      - "hantsy"
+    labels:
+      - "dependencies"
+    groups:
+      actions:
+        patterns:
+          - "*"
