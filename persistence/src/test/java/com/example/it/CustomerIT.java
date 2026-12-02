@@ -121,7 +121,7 @@ public class CustomerIT {
         startTx();
         var savedOrder = em.find(Order.class, order.getId());
         assertNotNull(savedOrder);
-        assertEquals(new BigDecimal("1250.00"), savedOrder.getAmount()); // 1200 + 2*25 = 1250
+        assertEquals(0, new BigDecimal("1250.00").compareTo(savedOrder.getAmount())); // 1200 + 2*25 = 1250
         assertEquals(2, savedOrder.getOrderItems().size());
 
         var verifiedCustomer = em.find(Customer.class, customer.getId());
