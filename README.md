@@ -39,51 +39,7 @@ The GlassFish/EclipseLink side of the same problem is fixed: GlassFish 8.0.5 map
 
 ### Persistence on GlassFish - Java record as @Embeddable
 
-[glassfish#26341: Java record as @Embeddable fails on GlassFish 8.0.5](https://github.com/eclipse-ee4j/glassfish/issues/26341)
-
-This is the only error left in the `persistence-glassfish` build on GitHub CI, where `CustomerIT.testCustomerAndOrderCrud` is the single failing test:
-
-```
-[ERROR] Tests run: 6, Failures: 0, Errors: 1, Skipped: 0
-[ERROR]   CustomerIT.testCustomerAndOrderCrud » IdentifiedTest java.lang.UnsupportedOperationException
-        at com.example.it.CustomerIT.testCustomerAndOrderCrud(CustomerIT.java:114)
-```
-
-The test fails on `savedCustomer.getOrderHistory().orders().add(order)`, because `OrderHistory.EMPTY` holds the immutable `Collections.emptyList()` and EclipseLink keeps that initialized value when the embedded column is null. On WildFly the embedded attribute is re-created, its list is mutable, and the same line succeeds.
-
-The `persistence` module uses Java records as `@Embeddable` types, see `persistence/src/main/java/com/example/customer/OrderItem.java`:
-
-```java
-@Embeddable
-public record OrderItem(
-        @ManyToOne
-        Product product,
-        int quantity
-) {
-}
-```
-
-On GlassFish 8.0.5 (EclipseLink 5.0.2) the EclipseLink weaver rejects every record of the application:
-
-```
-Weaver encountered an exception while trying to weave class com/example/customer/OrderItem. The exception was: Cannot invoke "String.hashCode()" because "value" is null
-Class com.example.customer.Order could not be weaved for change tracking as it is not supported by its mappings.
-```
-
-The merge of the aggregate collection then fails as well:
-
-```
-Exception [EclipseLink-71] ... DescriptorException
-Exception Description: A NullPointerException was thrown while setting the value of the instance variable [quantity] to the value [1].
-Mapping: DirectToFieldMapping[quantity-->Order_ORDERITEMS.QUANTITY]
-Descriptor: RelationalDescriptor(com.example.customer.OrderItem --> [DatabaseTable(Order_ORDERITEMS)])
-```
-
-A record component is `final`, so its value can not be written back when the managed instance is updated. The same example passes on WildFly 42.0.0.Final (Hibernate 7.4.13.Final), so the failure is specific to EclipseLink.
-
-The record `@Embeddable` holding a relationship is tracked upstream as [eclipselink#2929](https://github.com/eclipse-ee4j/eclipselink/issues/2929).
-
-Fix in progress: [eclipselink#2930](https://github.com/eclipse-ee4j/eclipselink/pull/2930) - reuse already-persisted child of a record `@Embeddable` `@OneToMany`.
+`CustomerIT` fails on GlassFish 8.0.5 because EclipseLink mishandles record `@Embeddable` types ([glassfish#26341](https://github.com/eclipse-ee4j/glassfish/issues/26341), [eclipselink#2929](https://github.com/eclipse-ee4j/eclipselink/issues/2929); fix in [eclipselink#2930](https://github.com/eclipse-ee4j/eclipselink/pull/2930)).
 
 ### Data on GlassFish - closed EntityManager
 
