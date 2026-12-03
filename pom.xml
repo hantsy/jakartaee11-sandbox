@@ -63,6 +63,8 @@
         <glassfish.version>8.0.5</glassfish.version>
         <jersey.version>4.0.3</jersey.version>
         <eclipselink.version>5.0.2</eclipselink.version>
+        <!-- Local EclipseLink build used to override GlassFish modules for verification -->
+        <eclipselink.override.version>5.0.3-SNAPSHOT</eclipselink.override.version>
         <arquillian-glassfish.version>7.1.1</arquillian-glassfish.version>
 
         <!-- WildFly -->
@@ -383,6 +385,35 @@
                                             <type>zip</type>
                                             <overWrite>false</overWrite>
                                             <outputDirectory>${project.build.directory}</outputDirectory>
+                                        </artifactItem>
+                                    </artifactItems>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>override-eclipselink-modules</id>
+                                <phase>pre-integration-test</phase>
+                                <goals>
+                                    <goal>copy</goal>
+                                </goals>
+                                <configuration>
+                                    <artifactItems>
+                                        <artifactItem>
+                                            <groupId>org.eclipse.persistence</groupId>
+                                            <artifactId>org.eclipse.persistence.core</artifactId>
+                                            <version>${eclipselink.override.version}</version>
+                                            <type>jar</type>
+                                            <overWrite>true</overWrite>
+                                            <outputDirectory>${project.build.directory}/glassfish8/glassfish/modules</outputDirectory>
+                                            <destFileName>org.eclipse.persistence.core.jar</destFileName>
+                                        </artifactItem>
+                                        <artifactItem>
+                                            <groupId>org.eclipse.persistence</groupId>
+                                            <artifactId>org.eclipse.persistence.jpa</artifactId>
+                                            <version>${eclipselink.override.version}</version>
+                                            <type>jar</type>
+                                            <overWrite>true</overWrite>
+                                            <outputDirectory>${project.build.directory}/glassfish8/glassfish/modules</outputDirectory>
+                                            <destFileName>org.eclipse.persistence.jpa.jar</destFileName>
                                         </artifactItem>
                                     </artifactItems>
                                 </configuration>
