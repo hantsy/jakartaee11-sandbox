@@ -36,4 +36,5 @@ installs/
 .classpath
 .factorypath
 
-
+# Local transaction test report
+data-transaction-test-report.md
