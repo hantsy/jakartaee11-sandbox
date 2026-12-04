@@ -51,3 +51,23 @@ jobs:
       with:
         name: server-log
         path: data/target/glassfish*/glassfish/domains/domain1/logs/server.log
+
+  data-liberty:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        java-version: '21'
+        distribution: 'zulu'
+        cache: maven
+    - name: Build with Maven(OpenLiberty)
+      run: |
+        cd data
+        mvn -B -q clean verify -Parq-liberty-managed
+    - uses: actions/upload-artifact@v7
+      if: failure()
+      with:
+        name: server-log-liberty
+        path: data/target/wlp/usr/servers/defaultServer/logs/messages.log
