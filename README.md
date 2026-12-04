@@ -8,7 +8,7 @@ Several integration tests fail because of known upstream issues. None of them is
 
 - [HHH-20410](https://hibernate.atlassian.net/browse/HHH-20410) — `@EnumeratedValue` on a `String` fails on WildFly until Hibernate 8. Related: [glassfish#25779](https://github.com/eclipse-ee4j/glassfish/issues/25779), [jakartaee/persistence#760](https://github.com/jakartaee/persistence/issues/760). Fixed on GlassFish 8.0.5.
 - [glassfish#26341](https://github.com/eclipse-ee4j/glassfish/issues/26341) — record `@Embeddable` types fail on GlassFish/EclipseLink (`CustomerIT`). Related: [eclipselink#2929](https://github.com/eclipse-ee4j/eclipselink/issues/2929). Fix: [eclipselink#2930](https://github.com/eclipse-ee4j/eclipselink/pull/2930).
-- [glassfish#25941](https://github.com/eclipse-ee4j/glassfish/issues/25941) — Jakarta Data `Page` access hits a closed `EntityManager` on GlassFish. Related: [jnosql#786](https://github.com/eclipse-jnosql/jnosql/issues/786). Fix: [jnosql-extensions#221](https://github.com/eclipse-jnosql/jnosql-extensions/pull/221).
+- [glassfish#25941](https://github.com/eclipse-ee4j/glassfish/issues/25941) — Jakarta Data `Page` access hits a closed `EntityManager` on GlassFish. Related: [jnosql#786](https://github.com/eclipse-jnosql/jnosql/issues/786), [jakartaee/data#1649](https://github.com/jakartaee/data/issues/1649). Fix: [jnosql-extensions#221](https://github.com/eclipse-jnosql/jnosql-extensions/pull/221).
 
 ## Resources
 * [Introducing Jakarta Data in WildFly Preview](https://www.wildfly.org/news/2024/10/10/jakarta-data/)
