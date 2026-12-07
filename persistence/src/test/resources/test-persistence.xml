@@ -12,9 +12,6 @@
             <property name="eclipselink.logging.level.sql" value="INFO"/>
             <property name="eclipselink.logging.level" value="INFO"/>
             <property name="eclipselink.logging.parameters" value="true"/>
-            <!-- Record embeddable @OneToMany: Instantiated empty lists in the shared cache stay
-                 stale after a mappedBy insert; isolate until that cache path is fixed upstream. -->
-            <property name="eclipselink.cache.shared.default" value="false"/>
 
             <!-- for WildFly/Hibernate -->
             <property name="hibernate.show_sql" value="true"/>
