@@ -66,7 +66,7 @@
         <arquillian-glassfish.version>7.1.1</arquillian-glassfish.version>
 
         <!-- WildFly -->
-        <wildfly.version>42.0.0.Final</wildfly.version>
+        <wildfly.version>42.0.1.Final</wildfly.version>
         <wildfly-maven-plugin.version>6.2.0.Final</wildfly-maven-plugin.version>
         <wildfly-arquillian.version>6.0.0.Alpha1</wildfly-arquillian.version>
         <resteasy.version>7.0.6.Final</resteasy.version>
