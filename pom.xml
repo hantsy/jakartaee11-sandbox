@@ -75,7 +75,7 @@
         <liberty.runtime.version>26.0.0.11-beta</liberty.runtime.version>
         <liberty.runtime.groupId>io.openliberty.beta</liberty.runtime.groupId>
         <arquillian-liberty-jakarta.version>3.0.0</arquillian-liberty-jakarta.version>
-        <derby.version>10.14.2.0</derby.version>
+        <derby.version>10.17.1.0</derby.version>
 
         <!-- by default skip tests -->
         <skip.unit.tests>false</skip.unit.tests>
