@@ -57,7 +57,7 @@
              Platform and Vintage on exactly the same version. -->
         <junit.version>6.1.3</junit.version>
         <assertj.version>3.27.7</assertj.version>
-        <awaitility.version>4.4.0</awaitility.version>
+        <awaitility.version>4.4.1</awaitility.version>
 
         <!-- Glassfish server -->
         <glassfish.version>8.0.5</glassfish.version>
