@@ -34,7 +34,7 @@
              Jakarta Persistence 4.x belongs to Jakarta EE 12. -->
         <jakarta-persistence.version>3.2.0</jakarta-persistence.version>
         <slf4j.version>2.0.20</slf4j.version>
-        <logback.version>1.6.8</logback.version>
+        <logback.version>1.6.10</logback.version>
         <lombok.version>1.18.48</lombok.version>
 
         <!-- Hibernate 7.0.0 or higher implements JPA 3.2 -->
