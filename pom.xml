@@ -69,7 +69,7 @@
         <wildfly.version>42.0.1.Final</wildfly.version>
         <wildfly-maven-plugin.version>6.2.1.Final</wildfly-maven-plugin.version>
         <wildfly-arquillian.version>6.0.0.Alpha1</wildfly-arquillian.version>
-        <resteasy.version>7.0.6.Final</resteasy.version>
+        <resteasy.version>7.0.7.Final</resteasy.version>
 
         <!-- OpenLiberty -->
         <liberty.runtime.version>26.0.0.12-beta</liberty.runtime.version>
